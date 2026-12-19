@@ -85,6 +85,7 @@ class OpenReviewSource(PaperSource):
             if paper:
                 paper.extra["source_venue_id"] = source_venue
                 papers.append(paper)
+        self._apply_rating_scale(papers)
         write_json(cached_path, [paper.to_dict() for paper in papers])
         write_json(self.config.work_dir / "accepted_papers.json", [paper.to_dict() for paper in papers])
         return papers
@@ -205,7 +206,7 @@ class OpenReviewSource(PaperSource):
             keywords = [part.strip() for part in keywords.split(";") if part.strip()]
 
         score = round(mean(ratings), 4) if ratings else None
-        return Paper(
+        paper = Paper(
             id=str(forum_id),
             title=str(content_value(content, "title") or ""),
             authors=list(authors),
@@ -216,7 +217,7 @@ class OpenReviewSource(PaperSource):
             landing_url=f"{self.site}/forum?id={forum_id}",
             score=score,
             score_label="OpenReview mean score",
-            score_scale_max=4 if ratings and max(ratings) <= 4 else 10,
+            score_scale_max=None,
             venue=venue,
             decision=decision or venue,
             extra={
@@ -227,6 +228,24 @@ class OpenReviewSource(PaperSource):
                 "review_count": len(ratings),
             },
         )
+        paper.set_review_scores(ratings)
+        return paper
+
+    def _apply_rating_scale(self, papers: list[Paper]) -> None:
+        """Use one rating scale for the whole venue.
+
+        `rating_scale_max` in `source_options` wins. Otherwise the scale is the
+        smallest common ceiling (4, 5, 6, 10) at or above the highest rating
+        seen anywhere, so one paper's low ratings never change the venue scale.
+        """
+        configured = self.config.source_options.get("rating_scale_max")
+        if configured:
+            scale = float(configured)
+        else:
+            highest = max((max(p.review_scores) for p in papers if p.review_scores), default=0.0)
+            scale = next((float(c) for c in (4, 5, 6, 10) if highest <= c), float(highest))
+        for paper in papers:
+            paper.score_scale_max = scale or None
 
     def _decision_from_replies(self, replies: list[dict[str, Any]]) -> str | None:
         suffix = self.config.source_options.get("decision_invitation_suffix") or "Decision"

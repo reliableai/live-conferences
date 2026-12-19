@@ -27,17 +27,27 @@ source_options:
   decision_invitation_suffix: Decision
 
 selection:
-  limit: 100
-  sort: mean_score_desc
+  # Multi-bucket selection over accepted papers. Buckets never overlap.
+  top_k: 40          # highest mean reviewer score
+  bottom_k: 10       # lowest mean reviewer score among accepted papers (borderline accepts)
+  controversial_k: 0 # widest reviewer disagreement (std of review scores); off for ICLR 2027
+  min_reviews: 3     # ignore accepted papers with fewer public reviews than this
+  labels:
+    top: "Top {k}"
+    bottom: "Bottom {k} · Borderline"
 
 sessions:
   papers_per_session: 6
   small_run_sessions: 3
 
 video:
-  width: 1920
-  height: 1080
+  # 720p H.264/AAC keeps each ~3 minute talk near 2-4 MB for GitHub Pages.
+  width: 1280
+  height: 720
   fps: 30
+  crf: 27
+  preset: slow
+  audio_bitrate: 64k
 
 tts:
   provider: edge

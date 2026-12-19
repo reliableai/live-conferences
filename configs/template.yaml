@@ -36,16 +36,26 @@ source_options:
   decision_invitation_suffix: Decision
 
 selection:
-  limit: 100
+  # Pick any mix of buckets; they are filled in this order and never overlap.
+  top_k: 100          # highest mean score
+  bottom_k: 0         # lowest mean score among accepted papers (borderline accepts)
+  controversial_k: 0  # widest spread between individual review scores
+  # min_reviews: 3    # skip papers with fewer known reviews
+  # labels:           # optional badge text; {k} is the bucket size
+  #   top: "Top {k}"
+  #   bottom: "Bottom {k} · Borderline"
 
 sessions:
   papers_per_session: 6
   small_run_sessions: 3
 
 video:
-  width: 1920
-  height: 1080
+  width: 1280
+  height: 720
   fps: 30
+  crf: 27
+  preset: slow
+  audio_bitrate: 64k
 
 tts:
   provider: edge

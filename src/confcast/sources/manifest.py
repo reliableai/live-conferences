@@ -43,7 +43,7 @@ class ManifestSource(PaperSource):
             if isinstance(keywords, str):
                 keywords = [part.strip() for part in keywords.replace(";", ",").split(",") if part.strip()]
             paper_id = str(row.get("id") or f"paper-{index + 1}")
-            papers.append(
+            paper = (
                 Paper(
                     id=paper_id,
                     title=str(row.get("title") or paper_id),
@@ -61,6 +61,10 @@ class ManifestSource(PaperSource):
                     extra={"manifest_row": index},
                 )
             )
+            reviews = _score_list(row.get("review_scores"))
+            if reviews:
+                paper.set_review_scores(reviews)
+            papers.append(paper)
         return papers
 
     def download_pdf(self, paper: Paper, dest: Path) -> None:
@@ -97,3 +101,12 @@ def _optional_float(value) -> float | None:
     if value in (None, ""):
         return None
     return float(value)
+
+
+def _score_list(value) -> list[float]:
+    """Accept a JSON list or a `7;8;6` style string of individual review scores."""
+    if value in (None, ""):
+        return []
+    if isinstance(value, str):
+        value = [part for part in value.replace(",", ";").split(";") if part.strip()]
+    return [float(part) for part in value]
