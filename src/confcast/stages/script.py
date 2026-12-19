@@ -151,7 +151,7 @@ Conference: {config.name}
 Title: {paper.get('title')}
 Authors: {', '.join(paper.get('authors') or [])}
 Primary area: {paper.get('primary_area')}
-Mean review score: {paper.get('mean_score')}
+Mean review score: {paper.get('mean_score')} (individual reviews: {paper.get('review_scores')}; selection: {paper.get('selection_label') or 'n/a'})
 Abstract: {paper.get('abstract')}
 Introduction: {(sections.get('introduction') or '')[:1800]}
 Method: {(sections.get('method') or '')[:1800]}
@@ -182,14 +182,32 @@ The figure slide must discuss one real caption. Do not invent numbers.
 def _title_narration(config: ConferenceConfig, paper: dict[str, Any], abstract: str) -> str:
     hook = " ".join(first_sentences(abstract, 2))
     authors = _authors_line(paper)
-    score = paper.get("score", paper.get("mean_score"))
-    label = paper.get("score_label") or "score"
-    article = "an" if label[:1].lower() in "aeiou" else "a"
-    score_bit = f" It is one of the highest-ranked accepted papers, with {article} {label} of {score:.2f}." if isinstance(score, (int, float)) else ""
+    score_bit = _ranking_blurb(paper)
     return (
         f"Welcome to {config.short_name} {config.year}. This lightning talk covers {paper['title']}, by {authors}."
         f"{score_bit} {hook}"
     ).strip()
+
+
+def _ranking_blurb(paper: dict[str, Any]) -> str:
+    """One honest sentence on why this paper is in the program, from its review scores."""
+    score = paper.get("score", paper.get("mean_score"))
+    if not isinstance(score, (int, float)):
+        return ""
+    label = paper.get("score_label") or "score"
+    article = "an" if label[:1].lower() in "aeiou" else "a"
+    low, high = paper.get("score_min"), paper.get("score_max")
+    bucket = paper.get("selection_bucket") or ""
+    if bucket == "bottom":
+        spread = f", with individual reviews from {low:g} to {high:g}" if low is not None and high is not None else ""
+        return (
+            f" It is a borderline accept, one of the lowest-scoring accepted papers, "
+            f"with {article} {label} of {score:.2f}{spread}."
+        )
+    if bucket == "controversial":
+        spread = f" from {low:g} to {high:g}" if low is not None and high is not None else ""
+        return f" Reviewers disagreed on it, with scores{spread} and {article} {label} of {score:.2f}."
+    return f" It is one of the highest-ranked accepted papers, with {article} {label} of {score:.2f}."
 
 
 def _join_narration(lead: str, sentences: list[str], fallback: str) -> str:

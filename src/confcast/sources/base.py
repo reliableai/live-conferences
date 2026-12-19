@@ -12,6 +12,7 @@ from pathlib import Path
 
 from confcast.config import ConferenceConfig
 from confcast.paper import Paper
+from confcast.selection import build_specs, scale_sizes, select_buckets
 
 
 class PaperSource(ABC):
@@ -37,13 +38,22 @@ class PaperSource(ABC):
         ranked.sort(key=lambda paper: (-float(paper.score or 0), paper.title.lower(), paper.id))
         return ranked
 
-    def select(self, limit: int, force: bool = False) -> list[Paper]:
-        ranked = self.rank(self.discover(force=force))
-        selected = []
-        for index, paper in enumerate(ranked[:limit], start=1):
-            paper.rank = index
-            selected.append(paper)
-        return selected
+    def select(self, limit: int | None = None, force: bool = False) -> list[Paper]:
+        """Pick the program papers from the configured selection buckets.
+
+        Bucket sizes come from `selection.top_k` / `bottom_k` / `controversial_k`
+        in the conference YAML. Passing `limit` rescales them to that total.
+        Every source gets bucket selection and per-paper score statistics for free.
+        """
+        sizes = {"top": self.config.top_k, "bottom": self.config.bottom_k, "controversial": self.config.controversial_k}
+        if limit is not None:
+            sizes = scale_sizes(sizes, int(limit))
+        specs = build_specs(sizes, self.config.bucket_labels)
+        papers = self.discover(force=force)
+        for paper in papers:
+            if paper.score_mean is None and paper.score is not None:
+                paper.score_mean = paper.score
+        return select_buckets(papers, specs, top_order=self.rank, min_reviews=self.config.min_reviews)
 
     @abstractmethod
     def download_pdf(self, paper: Paper, dest: Path) -> None:

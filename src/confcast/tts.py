@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import time
 from pathlib import Path
 
 import requests
@@ -19,14 +20,27 @@ def synthesize(text: str, dest: Path, voice: str, provider: str = "edge") -> Non
     _edge_tts(text, dest, voice)
 
 
-def _edge_tts(text: str, dest: Path, voice: str) -> None:
+def _edge_tts(text: str, dest: Path, voice: str, attempts: int = 6) -> None:
+    """Edge TTS drops connections now and then, so retry with backoff."""
     import edge_tts
 
     async def _run() -> None:
         communicate = edge_tts.Communicate(text, voice)
         await communicate.save(str(dest))
 
-    asyncio.run(_run())
+    for attempt in range(attempts):
+        try:
+            asyncio.run(_run())
+            if dest.exists() and dest.stat().st_size > 0:
+                return
+        except Exception as exc:
+            if attempt == attempts - 1:
+                dest.unlink(missing_ok=True)
+                raise
+            print(f"Edge TTS failed ({type(exc).__name__}), retrying…", flush=True)
+        dest.unlink(missing_ok=True)
+        time.sleep(min(60, 5 * 2 ** attempt))
+    raise RuntimeError("Edge TTS produced no audio")
 
 
 def _openai_tts(text: str, dest: Path) -> None:

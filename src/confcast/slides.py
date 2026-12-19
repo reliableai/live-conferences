@@ -19,6 +19,9 @@ GOLD = (232, 196, 122)
 LINE = (48, 60, 76)
 
 
+DESIGN_SIZE = (1920, 1080)
+
+
 def render_slide(
     dest: Path,
     *,
@@ -34,6 +37,10 @@ def render_slide(
     slide_count: int,
     footer: str,
 ) -> None:
+    """Draw one slide. 16:9 outputs are laid out at 1920x1080 and scaled down."""
+    out_size = (width, height)
+    if width * 9 == height * 16:
+        width, height = DESIGN_SIZE
     image = Image.new("RGB", (width, height), BG)
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, 18, height), fill=ACCENT)
@@ -76,6 +83,8 @@ def render_slide(
     draw.text((64, height - 86), footer, font=small, fill=MUTED)
     draw.text((width - 220, height - 86), f"{slide_index + 1} / {slide_count}", font=small, fill=MUTED)
 
+    if (width, height) != out_size:
+        image = image.resize(out_size, Image.LANCZOS)
     dest.parent.mkdir(parents=True, exist_ok=True)
     image.save(dest, "PNG")
 
@@ -84,7 +93,7 @@ def render_poster(slide_path: Path, dest: Path) -> None:
     image = Image.open(slide_path).convert("RGB")
     image.thumbnail((1280, 720))
     dest.parent.mkdir(parents=True, exist_ok=True)
-    image.save(dest, "JPEG", quality=88)
+    image.save(dest, "PNG", optimize=True)
 
 
 def _paste_figure(canvas: Image.Image, figure_path: str, box: tuple[int, int, int, int]) -> None:

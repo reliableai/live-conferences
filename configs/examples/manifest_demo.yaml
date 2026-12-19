@@ -13,15 +13,15 @@ source_options:
   score_label: curator score
 
 selection:
-  limit: 5
+  top_k: 5
 
 sessions:
   papers_per_session: 3
   small_run_sessions: 2
 
 video:
-  width: 1920
-  height: 1080
+  width: 1280
+  height: 720
   fps: 30
 
 tts:

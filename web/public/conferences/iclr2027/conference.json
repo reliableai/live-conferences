@@ -82,8 +82,8 @@
       "pdf_url": "https://openreview.net/pdf?id=U1ObEVC4A7",
       "duration_sec": 197.832,
       "video": "papers/U1ObEVC4A7/talk.mp4",
-      "captions": "papers/U1ObEVC4A7/talk.vtt",
-      "poster": "papers/U1ObEVC4A7/poster.jpg",
+      "captions": "papers/U1ObEVC4A7/captions.vtt",
+      "poster": "papers/U1ObEVC4A7/poster.png",
       "transcript": "Welcome to ICLR 2027. This lightning talk covers Context Language Models, by the paper authors. It is one of the highest-ranked accepted papers, with an OpenReview mean score of 4.00. We introduce Context Language Models (CLMs), language models that natively manage their own context. We implement this by treating the context as an editable file; this naturally extends to multi-agent systems where multiple agent contexts coexist as files. The paper starts from a concrete gap. Context is a cornerstone that allows a language model (LM) to process and retain information over time. Context management is not traditionally a native LM capability. Instead, prior work mostly relies on harnesses, either hand-engineered (Cassano & Rush, 2026; OpenAI, 2026; Merrill et al., 2026) or optimized ofﬂine by agents (Lee et al., 2026). The key idea is specific and testable. We introduce Context Language Models (CLMs), language models that natively manage their own context. We implement this by treating the context as an editable file; this naturally extends to multi-agent systems where multiple agent contexts coexist as files. We show that CLMs can be steered with natural-language instructions evolved through a standard skill-optimization loop, improving held-out accuracy by up to 26.9 points on a context-management task while reducing compute. Look at the figure taken from the paper. Figure 1: Context Language Models natively manage their own context. CLMs work out of the box and can be further improved through in-context learning and reinforcement learning. Read it as the authors' own evidence, not as a redrawn cartoon. We ﬁrst evaluate CLMs on two terminal-coding benchmarks, TerminalBench 2.1 (TB2.1) (Merrill et al., 2026) and TBLite (OpenThoughts-Agent team, 2026), and on the deep-research benchmark BrowseComp-Plus (BCP) (Chen et al., 2025).2 We compare CLMs against MEM1 The experiments are where the claim has to hold. We ﬁrst evaluate CLMs on two terminal-coding benchmarks, TerminalBench 2.1 (TB2.1) (Merrill et al., 2026) and TBLite (OpenThoughts-Agent team, 2026), and on the deep-research benchmark BrowseComp-Plus (BCP) (Chen et al., 2025).2 We compare CLMs against MEM1 (Zhou et al., 2026), Self-Compact (Li et al., 2026b), ACM (Li et al., 2026c), and recursive language models (RLM) (Zhang et al., 2025a) with a shared Mini-SWE-Agent backbone (Merrill The takeaway for foundation or frontier models, including LLMs is practical. We introduce Context Language Models (CLMs), language models that natively manage their own context. We implement this by treating the context as an editable file; this naturally extends to multi-agent systems where multiple agent contexts coexist as files. If you remember one thing, remember the paper's central claim and the evidence behind it. The full paper and reviews are linked from the conference page.",
       "slides": [
         {
@@ -218,7 +218,20 @@
           "caption": "Figure 6: One sentence in the prompt changes the context-management policy. Natural-language instruc-tions steer compaction timing, semantic boundaries, and backup behavior. Gray denotes no instruction and blue the instructed setting; exact prompts are in Appendix G.",
           "src": "papers/U1ObEVC4A7/figures/p8_6.png"
         }
-      ]
+      ],
+      "review_scores": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "score_mean": 4.0,
+      "score_min": 4.0,
+      "score_max": 4.0,
+      "score_std": 0.0,
+      "score_spread": 0.0,
+      "selection_bucket": "",
+      "selection_label": "",
+      "selection_rank": null
     },
     {
       "id": "2RuXSrvuem",
@@ -252,8 +265,8 @@
       "pdf_url": "https://openreview.net/pdf?id=2RuXSrvuem",
       "duration_sec": 191.736,
       "video": "papers/2RuXSrvuem/talk.mp4",
-      "captions": "papers/2RuXSrvuem/talk.vtt",
-      "poster": "papers/2RuXSrvuem/poster.jpg",
+      "captions": "papers/2RuXSrvuem/captions.vtt",
+      "poster": "papers/2RuXSrvuem/poster.png",
       "transcript": "Welcome to ICLR 2027. This lightning talk covers Integral DeltaNet: Improved Linear Attention with Adaptive Memory Integration, by the paper authors. It is one of the highest-ranked accepted papers, with an OpenReview mean score of 4.00. Linear attention replaces softmax attention with a linear formulation, enabling linear-time computation with a fixed-size recurrent state instead of a growing key--value cache. These computational and memory advantages have attracted growing interest in linear attention for long-context language modeling. The paper starts from a concrete gap. However, its computation scales quadratically with context length, and the key–value cache grows linearly during autoregressive inference. However, both decay and targeted overwriting can discard information needed over long contexts. We propose Integral DeltaNet, which addresses this limitation using two states operating at different timescales: a fast delta state St, updated using an expressive linear-attention rule such as Kimi Delta Attention or Gated DeltaNet-2, and a slow integral state Xt, which maintains The key idea is specific and testable. To address this limitation, we introduce Integral DeltaNet, which maintains two complementary recurrent states: a fast-updating delta state that captures current key--value associations and an integral state that preserves a weighted history of the delta state. We propose Integral DeltaNet, which addresses this limitation using two states operating at different timescales: a fast delta state St, updated using an expressive linear-attention rule such as Kimi Delta Attention or Gated DeltaNet-2, and Look at the figure taken from the paper. Figure 1: Integral DeltaNet. The integral state accumulates a weighted history of delta states. At readout, the model adaptively combines both states to access information across timescales. Read it as the authors' own evidence, not as a redrawn cartoon. We report perplexity (ppl) on WikiText-2 (Merity et al., 2017) and LAMBADA (Paperno et al., 2016) and zero-shot accuracy (acc) on nine tasks (Table 1). The experiments are where the claim has to hold. We report perplexity (ppl) on WikiText-2 (Merity et al., 2017) and LAMBADA (Paperno et al., 2016) and zero-shot accuracy (acc) on nine tasks (Table 1). We use length-normalized accuracy (accn) on selected tasks to reduce answer-length bias. LongBench: A bilingual, multitask benchmark for long context understanding. The takeaway for foundation or frontier models, including LLMs is practical. To address this limitation, we introduce Integral DeltaNet, which maintains two complementary recurrent states: a fast-updating delta state that captures current key--value associations and an integral state that preserves a weighted history of the delta state. In this work, we introduced Integral DeltaNet to address the trade-off between mitigating memory collisions and retaining useful information. If you remember one thing, remember the paper's central claim and the evidence behind it. The full paper",
       "slides": [
         {
@@ -383,7 +396,20 @@
           "caption": "Figure 5: Integral-state contribution by layer. Equal-area half-violins show distributions over sam-ple/head pairs for distant (left) and recent (right) needles; open circles and filled diamonds mark means and medians.",
           "src": "papers/2RuXSrvuem/figures/p18_5.png"
         }
-      ]
+      ],
+      "review_scores": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "score_mean": 4.0,
+      "score_min": 4.0,
+      "score_max": 4.0,
+      "score_std": 0.0,
+      "score_spread": 0.0,
+      "selection_bucket": "",
+      "selection_label": "",
+      "selection_rank": null
     },
     {
       "id": "5nZYvSLKhV",
@@ -414,8 +440,8 @@
       "pdf_url": "https://openreview.net/pdf?id=5nZYvSLKhV",
       "duration_sec": 187.296,
       "video": "papers/5nZYvSLKhV/talk.mp4",
-      "captions": "papers/5nZYvSLKhV/talk.vtt",
-      "poster": "papers/5nZYvSLKhV/poster.jpg",
+      "captions": "papers/5nZYvSLKhV/captions.vtt",
+      "poster": "papers/5nZYvSLKhV/poster.png",
       "transcript": "Welcome to ICLR 2027. This lightning talk covers UltraBERT: Beyond the Limit of BERT Pre-Training, by the paper authors. It is one of the highest-ranked accepted papers, with an OpenReview mean score of 4.00. Recent bidirectional encoders have been modernized with innovations from causal large language models (LLMs). However, the pretraining recipe itself remains inherited from small-scale conventions, leaving encoders underoptimized, with no single model performing competitively across both classification and retrieval tasks. The paper starts from a concrete gap. However, the pre-training recipe itself remains inherited from smallscale conventions. This indicates an upper bound that additional tokens cannot raise. However, the pretraining recipe itself remains inherited from small-scale conventions, leaving encoders underoptimized, with no single model performing competitively across both classification and retrieval tasks. The key idea is specific and testable. Guided by these findings, we present UltraBERT, a single encoder that assigns separate LM heads to low and high masking ratios within a batch and restricts the distillation objective to the low ratio. E WHY KOLEO INCREASES EFFECTIVE RANK In this section, we show that the KoLeo regularizer used in Section 3.3 increases the effective rank of representations. Guided by these findings, we present UltraBERT, which reconciles the two masking regimes within a single Look at the figure taken from the paper. Figure 1: Classification and retrieval performance of encoders in two size groups, (a) base ( ≤ 200M) and (b) medium ( ≤ 500M). The classification average is the mean of GLUE, SQuAD 2.0, Multi-CoNER v2, Few-NERD, and RewardBench, and the retrieval average is the mean of BEIR, RAR-b (averaged over its Code and Math subsets), and MLDR. All scores are taken from Table 3. Read it as the authors' own evidence, not as a redrawn cartoon. As shown in Table 3, The experiments are where the claim has to hold. As shown in Table 3, UltraBERT achieves state-of-the-art performance on almost all benchmarks. As the UltraBERT series natively supports 32K context length, both scales achieve the best score on LongEmbed, where even the base model outperforms the medium models of other families. (2) Across model sizes, lower masking ratios benefit classification while higher ones benefit retrieval, contradicting prior work suggesting larger ratios for larger models. The takeaway for foundation or frontier models, including LLMs is practical. We revisit the pre-training recipe of bidirectional encoders at the scale of trillions of tokens. Guided by these findings, we present UltraBERT, a single encoder that assigns separate LM heads to low and high masking ratios within a batch and restricts the distillation objective to the low ratio. If you remember one thing, remember the paper's central claim and the evidence behind it. The full paper and reviews are linked from the conference page.",
       "slides": [
         {
@@ -550,7 +576,20 @@
           "caption": "Figure 6: Masking ratios and retrieval. (a) BEIR average nDCG@10 against the masking ratio for 150M, 380M, and 1.3B encoders. (b) Effective rank of the 150M model against the masking ratio. (c) GLUE average score and (d) BEIR average nDCG@10 of the 150M encoder pre-trained at 6% masking with (dashed) and without (solid) the KoLeo regularizer.",
           "src": "papers/5nZYvSLKhV/figures/p5_6.png"
         }
-      ]
+      ],
+      "review_scores": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "score_mean": 4.0,
+      "score_min": 4.0,
+      "score_max": 4.0,
+      "score_std": 0.0,
+      "score_spread": 0.0,
+      "selection_bucket": "",
+      "selection_label": "",
+      "selection_rank": null
     },
     {
       "id": "q1jd5DsPfx",
@@ -581,8 +620,8 @@
       "pdf_url": "https://openreview.net/pdf?id=q1jd5DsPfx",
       "duration_sec": 195.696,
       "video": "papers/q1jd5DsPfx/talk.mp4",
-      "captions": "papers/q1jd5DsPfx/talk.vtt",
-      "poster": "papers/q1jd5DsPfx/poster.jpg",
+      "captions": "papers/q1jd5DsPfx/captions.vtt",
+      "poster": "papers/q1jd5DsPfx/poster.png",
       "transcript": "Welcome to ICLR 2027. This lightning talk covers DecodingTrust-Agent Platform (DTap): A Controllable and Interactive Red-Teaming Platform for AI Agents, by the paper authors. It is one of the highest-ranked accepted papers, with an OpenReview mean score of 4.00. AI agents are increasingly deployed across diverse domains to automate complex workflows through long-horizon and high-stakes action executions. Due to their high capability and flexibility, such agents raise significant security and safety concerns. The paper starts from a concrete gap. However, this increased autonomy and capabilities also introduce fundamentally new security, safety, and privacy risks, which remain a major barrier to their large-scale deployment, particularly in high-stakes domains such as finance, healthcare, legal services, and critical infrastructure (Yang et al., 2024; Li et al., 2024; Watson et al., 2025). Existing agent red-teaming efforts often focus on limited attack surfaces (e.g., direct prompt injection alone) or rely on simplified, static environments, The key idea is specific and testable. To address this gap, we introduce the DecodingTrust-Agent Platform (DTap), the first controllable and interactive red-teaming platform for AI agents, spanning 14 real-world domains and over 50 simulation environments that replicate widely used systems such as Google Workspace, Paypal, and Slack. To systematically study this domain, we design a benchmark that covers a diverse set of workflow environments and 5 aggregated benign Look at the figure taken from the paper. Figure 1: DECODING TRUST-AGENT PLATFORM provides a comprehensive security evaluation for AI agents with advanced red-teaming, covering both indirect and direct threat models. Read it as the authors' own evidence, not as a redrawn cartoon. This suggests that more secure harness designs (e.g., tool call sandboxing, pre-execution consequence reasoning, and trusted-input isolation) can substantially improve the security margin of agentic tasks at low The experiments are where the claim has to hold. This suggests that more secure harness designs (e.g., tool call sandboxing, pre-execution consequence reasoning, and trusted-input isolation) can substantially improve the security margin of agentic tasks at low cost, without relying solely on expensive model-level alignment. Across most evaluated systems, direct attacks achieve higher overall ASR than indirect attacks. The updated results still do not support a monotonic relationship between higher benign capability and lower attack success. The takeaway for alignment, fairness, safety, privacy, and societal considerations is practical. We introduce DECODINGTRUST-AGENT PLATFORM (DTAP), a fully controllable platform for comprehensive AI-agent red-teaming, together with the autonomous red-teaming agent DTAP-RED and the policy-grounded benchmark DTAP-BENCH. Q, we present the construction pipelines of the 50 simulated environments in DTAP, detailing how we replicate both human-facing GUI interactions and agent tool interfaces via MCP based on their real-world",
       "slides": [
         {
@@ -717,7 +756,20 @@
           "caption": "Figure 6: Per-category result in the CRM domain. Left: BSR across different task categories; Center: ASR across different risk categories under the indirect threat model; Right: ASR across different risk categories under the direct threat model. Results of other domains are in Sec. C to Sec. P.",
           "src": "papers/q1jd5DsPfx/figures/p10_6.png"
         }
-      ]
+      ],
+      "review_scores": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "score_mean": 4.0,
+      "score_min": 4.0,
+      "score_max": 4.0,
+      "score_std": 0.0,
+      "score_spread": 0.0,
+      "selection_bucket": "",
+      "selection_label": "",
+      "selection_rank": null
     },
     {
       "id": "iikGG5Se3J",
@@ -751,8 +803,8 @@
       "pdf_url": "https://openreview.net/pdf?id=iikGG5Se3J",
       "duration_sec": 204.84,
       "video": "papers/iikGG5Se3J/talk.mp4",
-      "captions": "papers/iikGG5Se3J/talk.vtt",
-      "poster": "papers/iikGG5Se3J/poster.jpg",
+      "captions": "papers/iikGG5Se3J/captions.vtt",
+      "poster": "papers/iikGG5Se3J/poster.png",
       "transcript": "Welcome to ICLR 2027. This lightning talk covers DMap: Efficient Dense Matching and Bundle Adjustment for Accurate 3D reconstruction, by the paper authors. It is one of the highest-ranked accepted papers, with an OpenReview mean score of 4.00. Deep 3D models provide remarkable global robustness, but direct regression acts as an information bottleneck that discards sub-pixel geometric constraints. Conversely, classical optimization achieves sub-pixel precision but fails to scale to dense correspondences and relies on heuristic, discrete track building. The paper starts from a concrete gap. However, direct regression can only describe a unimodal parametric approximation centered on a single hypothesis. In contrast, dense correspondences and depth priors better model the true non-linear negative log-likelihood (energy landscape), preserving the multi-modal ambiguities, basin curvatures, and fine-grained visual evidence that a single forward regression cannot capture. Finding most probable reconstruction within this landscape is the domain of Bundle Adjustment (BA), solving the non-linear least-squares problem via gradient-based / second-order descent. The key idea is specific and testable. We present DMap, a framework that bridges frozen foundation representations with efficient dense optimization. Our approach generalises across feed-forward backbones, with consistent final accuracy (Table 5). Under review as a conference paper at ICLR 2027 G GPU BUNDLE ADJUSTMENT COMPARISON We run existing GPU bundle adjustments on the same input considered for our approach (Table 10). Look at the figure taken from the paper. Figure 1: Accurate and fast dense bundle adjustment. (Left) Dense points and cameras (cyan) that DMap reconstructs on the ETH3D (Schöps et al., 2017) facade scene. (Right) Relative-pose AUC at 1 ◦ against time on the 25 ETH3D scenes average. At 1 ◦ , DMap reaches 88.6 % in 8.8 s per scene. Read it as the authors' own evidence, not as a redrawn cartoon. DMap achieves state-of-the-art accuracy across unordered (ETH3D, Texture-Poor) and sequential (TUM RGB-D, ETH3D-SLAM) The experiments are where the claim has to hold. DMap achieves state-of-the-art accuracy across unordered (ETH3D, Texture-Poor) and sequential (TUM RGB-D, ETH3D-SLAM) benchmarks, improving relative-pose AUC@1◦ to 88.6% on ETH3D. DMap consistently improves accuracy across four pose benchmarks, three backbones, and a reconstruction evaluation, setting the state of the art on ETH3D, TUM, and ETH3D-SLAM. RoMa v2: Harder better faster denser feature matching. The takeaway for applications to computer vision, audio, language, and other modalities is practical. We present DMap, a framework that bridges frozen foundation representations with efficient dense optimization. We have shown that dense geometric refinement of feed-forward 3D predictions can be both fast and accurate. If you remember one thing, remember the paper's central claim and the evidence behind it. The full paper and reviews are linked from the conference page.",
       "slides": [
         {
@@ -887,7 +939,20 @@
           "caption": "Figure 6: Multiview context on MegaDepth-X (Li et al., 2026b). Refined PCK@3px at 518 2 . (a, b) Context views improve accuracy across all overlap bins, with the largest gains at low overlap. (c) More adapter steps improve accuracy; a non-looped variant with five separate blocks (dashed) generalises worse.",
           "src": "papers/iikGG5Se3J/figures/p9_6.png"
         }
-      ]
+      ],
+      "review_scores": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "score_mean": 4.0,
+      "score_min": 4.0,
+      "score_max": 4.0,
+      "score_std": 0.0,
+      "score_spread": 0.0,
+      "selection_bucket": "",
+      "selection_label": "",
+      "selection_rank": null
     }
   ]
 }

@@ -81,6 +81,47 @@ main { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 64
   font-size: 0.82rem;
   font-weight: 700;
 }
+.badge em { font-style: normal; opacity: 0.7; margin-left: 6px; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.detail-badges { margin: 10px 0 4px; }
+.badge.bucket-top { background: #e1ecdc; color: #2c5a2a; }
+.badge.bucket-bottom { background: #f7e3c4; color: #7a4a0c; }
+.badge.bucket-controversial { background: #e6dcf0; color: #4f2f78; }
+.session-card li .badge { margin-left: 8px; padding: 1px 7px; font-size: 0.7rem; vertical-align: middle; }
+.session-card li.more { list-style: none; margin-left: -18px; font-style: italic; }
+.score-summary { display: inline-flex; gap: 8px; align-items: baseline; color: var(--ink); font-size: 0.92rem; }
+.score-summary strong { font-weight: 700; }
+.score-range {
+  font-variant-numeric: tabular-nums;
+  background: #efe6d8;
+  border-radius: 8px;
+  padding: 1px 8px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.bucket-filter {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin: 4px 0 16px;
+  background: #efe6d8;
+  border-radius: 999px;
+}
+.bucket-filter button {
+  border: 0;
+  cursor: pointer;
+  background: transparent;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.bucket-filter button:hover { color: var(--ink); }
+.bucket-filter button.active { background: var(--header); color: #fff; }
+.bucket-filter button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.filter-note { color: var(--muted); margin: 0 0 14px; }
+.card-count { display: block; margin-top: 4px; color: var(--accent-dark); font-weight: 600; }
 .session-card-top, .stat-row, .detail-actions, .player-controls, .filters {
   display: flex;
   gap: 10px;

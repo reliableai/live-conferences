@@ -6,6 +6,8 @@ from typing import Any
 
 import yaml
 
+from confcast.selection import BUCKET_ORDER, BucketSpec, build_specs, scale_sizes
+
 
 def _repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
@@ -39,10 +41,25 @@ class ConferenceConfig:
     papers_per_session: int
     small_run_sessions: int
     openreview: dict[str, Any] = field(default_factory=dict)
+    top_k: int = 0
+    bottom_k: int = 0
+    controversial_k: int = 0
+    bucket_labels: dict[str, str] = field(default_factory=dict)
+    min_reviews: int = 0
+    video_crf: int = 27
+    video_preset: str = "slow"
+    audio_bitrate: str = "64k"
 
     @property
     def repo_root(self) -> Path:
         return _repo_root()
+
+    @property
+    def selection_specs(self) -> list[BucketSpec]:
+        return build_specs(
+            {"top": self.top_k, "bottom": self.bottom_k, "controversial": self.controversial_k},
+            self.bucket_labels,
+        )
 
 
 def load_config(path: str | Path, limit: int | None = None) -> ConferenceConfig:
@@ -55,7 +72,10 @@ def load_config(path: str | Path, limit: int | None = None) -> ConferenceConfig:
     tts = raw.get("tts") or {}
     script = raw.get("script") or {}
     sessions = raw.get("sessions") or {}
-    chosen_limit = int(limit if limit is not None else selection.get("limit", 100))
+    sizes = _bucket_sizes(selection)
+    if limit is not None:
+        sizes = scale_sizes(sizes, int(limit))
+    chosen_limit = sum(sizes.values())
 
     work_dir = Path(paths.get("work_dir", f"data/{raw['id']}"))
     web_dir = Path(paths.get("web_dir", f"web/public/conferences/{raw['id']}"))
@@ -78,6 +98,14 @@ def load_config(path: str | Path, limit: int | None = None) -> ConferenceConfig:
         source=str(raw.get("source") or raw.get("adapter") or "openreview"),
         source_options=dict(raw.get("source_options") or raw.get("openreview") or raw.get("manifest") or {}),
         limit=chosen_limit,
+        top_k=sizes["top"],
+        bottom_k=sizes["bottom"],
+        controversial_k=sizes["controversial"],
+        min_reviews=int(selection.get("min_reviews", 0)),
+        bucket_labels={str(k): str(v) for k, v in (selection.get("labels") or {}).items()},
+        video_crf=int(video.get("crf", 27)),
+        video_preset=str(video.get("preset", "slow")),
+        audio_bitrate=str(video.get("audio_bitrate", "64k")),
         work_dir=work_dir,
         web_dir=web_dir,
         video_width=int(video.get("width", 1920)),
@@ -92,3 +120,11 @@ def load_config(path: str | Path, limit: int | None = None) -> ConferenceConfig:
         small_run_sessions=int(sessions.get("small_run_sessions", 3)),
         openreview=dict(raw.get("openreview") or {}),
     )
+
+
+def _bucket_sizes(selection: dict[str, Any]) -> dict[str, int]:
+    """Read `top_k` / `bottom_k` / `controversial_k`; legacy `limit` means `top_k`."""
+    sizes = {bucket: int(selection.get(f"{bucket}_k") or 0) for bucket in BUCKET_ORDER}
+    if not any(sizes.values()):
+        sizes["top"] = int(selection.get("limit", 100))
+    return sizes
