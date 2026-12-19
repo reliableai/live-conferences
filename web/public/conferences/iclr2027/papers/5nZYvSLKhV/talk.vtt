@@ -1,0 +1,169 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.773
+Welcome to ICLR 2027. This lightning talk covers UltraBERT: Beyond the Limit
+
+2
+00:00:04.773 --> 00:00:09.545
+of BERT Pre-Training, by the paper authors. It is one of the
+
+3
+00:00:09.545 --> 00:00:14.318
+highest-ranked accepted papers, with an OpenReview mean score of 4.00. Recent bidirectional
+
+4
+00:00:14.318 --> 00:00:19.090
+encoders have been modernized with innovations from causal large language models (LLMs).
+
+5
+00:00:19.090 --> 00:00:23.863
+However, the pretraining recipe itself remains inherited from small-scale conventions, leaving encoders
+
+6
+00:00:23.863 --> 00:00:28.635
+underoptimized, with no single model performing competitively across both classification and retrieval
+
+7
+00:00:28.635 --> 00:00:33.408
+tasks.
+
+8
+00:00:33.408 --> 00:00:38.203
+The paper starts from a concrete gap. However, the pre-training recipe itself
+
+9
+00:00:38.203 --> 00:00:42.998
+remains inherited from smallscale conventions. This indicates an upper bound that additional
+
+10
+00:00:42.998 --> 00:00:47.794
+tokens cannot raise. However, the pretraining recipe itself remains inherited from small-scale
+
+11
+00:00:47.794 --> 00:00:52.589
+conventions, leaving encoders underoptimized, with no single model performing competitively across both
+
+12
+00:00:52.589 --> 00:00:57.384
+classification and retrieval tasks.
+
+13
+00:00:57.384 --> 00:01:01.797
+The key idea is specific and testable. Guided by these findings, we
+
+14
+00:01:01.797 --> 00:01:06.209
+present UltraBERT, a single encoder that assigns separate LM heads to low
+
+15
+00:01:06.209 --> 00:01:10.622
+and high masking ratios within a batch and restricts the distillation objective
+
+16
+00:01:10.622 --> 00:01:15.034
+to the low ratio. E WHY KOLEO INCREASES EFFECTIVE RANK In this
+
+17
+00:01:15.034 --> 00:01:19.447
+section, we show that the KoLeo regularizer used in Section 3.3 increases
+
+18
+00:01:19.447 --> 00:01:23.859
+the effective rank of representations. Guided by these findings, we present UltraBERT,
+
+19
+00:01:23.859 --> 00:01:28.272
+which reconciles the two masking regimes within a single
+
+20
+00:01:28.272 --> 00:01:33.006
+Look at the figure taken from the paper. Figure 1: Classification and
+
+21
+00:01:33.006 --> 00:01:37.740
+retrieval performance of encoders in two size groups, (a) base ( ≤
+
+22
+00:01:37.740 --> 00:01:42.474
+200M) and (b) medium ( ≤ 500M). The classification average is the
+
+23
+00:01:42.474 --> 00:01:47.208
+mean of GLUE, SQuAD 2.0, Multi-CoNER v2, Few-NERD, and RewardBench, and the
+
+24
+00:01:47.208 --> 00:01:51.942
+retrieval average is the mean of BEIR, RAR-b (averaged over its Code
+
+25
+00:01:51.942 --> 00:01:56.676
+and Math subsets), and MLDR. All scores are taken from Table 3.
+
+26
+00:01:56.676 --> 00:02:01.410
+Read it as the authors' own evidence, not as a redrawn cartoon.
+
+27
+00:02:01.410 --> 00:02:06.144
+As shown in Table 3,
+
+28
+00:02:06.144 --> 00:02:10.454
+The experiments are where the claim has to hold. As shown in
+
+29
+00:02:10.454 --> 00:02:14.763
+Table 3, UltraBERT achieves state-of-the-art performance on almost all benchmarks. As the
+
+30
+00:02:14.763 --> 00:02:19.073
+UltraBERT series natively supports 32K context length, both scales achieve the best
+
+31
+00:02:19.073 --> 00:02:23.383
+score on LongEmbed, where even the base model outperforms the medium models
+
+32
+00:02:23.383 --> 00:02:27.693
+of other families. (2) Across model sizes, lower masking ratios benefit classification
+
+33
+00:02:27.693 --> 00:02:32.002
+while higher ones benefit retrieval, contradicting prior work suggesting larger ratios for
+
+34
+00:02:32.002 --> 00:02:36.312
+larger models.
+
+35
+00:02:36.312 --> 00:02:40.185
+The takeaway for foundation or frontier models, including LLMs is practical. We
+
+36
+00:02:40.185 --> 00:02:44.058
+revisit the pre-training recipe of bidirectional encoders at the scale of trillions
+
+37
+00:02:44.058 --> 00:02:47.931
+of tokens. Guided by these findings, we present UltraBERT, a single encoder
+
+38
+00:02:47.931 --> 00:02:51.804
+that assigns separate LM heads to low and high masking ratios within
+
+39
+00:02:51.804 --> 00:02:55.677
+a batch and restricts the distillation objective to the low ratio. If
+
+40
+00:02:55.677 --> 00:02:59.550
+you remember one thing, remember the paper's central claim and the evidence
+
+41
+00:02:59.550 --> 00:03:03.423
+behind it. The full paper and reviews are linked from the conference
+
+42
+00:03:03.423 --> 00:03:07.296
+page.

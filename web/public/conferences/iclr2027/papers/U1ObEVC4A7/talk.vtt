@@ -1,0 +1,161 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.792
+Welcome to ICLR 2027. This lightning talk covers Context Language Models, by
+
+2
+00:00:04.792 --> 00:00:09.584
+the paper authors. It is one of the highest-ranked accepted papers, with
+
+3
+00:00:09.584 --> 00:00:14.376
+an OpenReview mean score of 4.00. We introduce Context Language Models (CLMs),
+
+4
+00:00:14.376 --> 00:00:19.168
+language models that natively manage their own context. We implement this by
+
+5
+00:00:19.168 --> 00:00:23.960
+treating the context as an editable file; this naturally extends to multi-agent
+
+6
+00:00:23.960 --> 00:00:28.752
+systems where multiple agent contexts coexist as files.
+
+7
+00:00:28.752 --> 00:00:33.568
+The paper starts from a concrete gap. Context is a cornerstone that
+
+8
+00:00:33.568 --> 00:00:38.384
+allows a language model (LM) to process and retain information over time.
+
+9
+00:00:38.384 --> 00:00:43.200
+Context management is not traditionally a native LM capability. Instead, prior work
+
+10
+00:00:43.200 --> 00:00:48.016
+mostly relies on harnesses, either hand-engineered (Cassano & Rush, 2026; OpenAI, 2026;
+
+11
+00:00:48.016 --> 00:00:52.832
+Merrill et al., 2026) or optimized ofﬂine by agents (Lee et al.,
+
+12
+00:00:52.832 --> 00:00:57.648
+2026).
+
+13
+00:00:57.648 --> 00:01:02.105
+The key idea is specific and testable. We introduce Context Language Models
+
+14
+00:01:02.105 --> 00:01:06.562
+(CLMs), language models that natively manage their own context. We implement this
+
+15
+00:01:06.562 --> 00:01:11.019
+by treating the context as an editable file; this naturally extends to
+
+16
+00:01:11.019 --> 00:01:15.477
+multi-agent systems where multiple agent contexts coexist as files. We show that
+
+17
+00:01:15.477 --> 00:01:19.934
+CLMs can be steered with natural-language instructions evolved through a standard skill-optimization
+
+18
+00:01:19.934 --> 00:01:24.391
+loop, improving held-out accuracy by up to 26.9 points on a context-management
+
+19
+00:01:24.391 --> 00:01:28.848
+task while reducing compute.
+
+20
+00:01:28.848 --> 00:01:34.337
+Look at the figure taken from the paper. Figure 1: Context Language
+
+21
+00:01:34.337 --> 00:01:39.826
+Models natively manage their own context. CLMs work out of the box
+
+22
+00:01:39.826 --> 00:01:45.315
+and can be further improved through in-context learning and reinforcement learning. Read
+
+23
+00:01:45.315 --> 00:01:50.805
+it as the authors' own evidence, not as a redrawn cartoon. We
+
+24
+00:01:50.805 --> 00:01:56.294
+ﬁrst evaluate CLMs on two terminal-coding benchmarks, TerminalBench 2.1 (TB2.1) (Merrill et
+
+25
+00:01:56.294 --> 00:02:01.783
+al., 2026) and TBLite (OpenThoughts-Agent team, 2026), and on the deep-research benchmark
+
+26
+00:02:01.783 --> 00:02:07.272
+BrowseComp-Plus (BCP) (Chen et al., 2025).2 We compare CLMs against MEM1
+
+27
+00:02:07.272 --> 00:02:13.162
+The experiments are where the claim has to hold. We ﬁrst evaluate
+
+28
+00:02:13.162 --> 00:02:19.053
+CLMs on two terminal-coding benchmarks, TerminalBench 2.1 (TB2.1) (Merrill et al., 2026)
+
+29
+00:02:19.053 --> 00:02:24.943
+and TBLite (OpenThoughts-Agent team, 2026), and on the deep-research benchmark BrowseComp-Plus (BCP)
+
+30
+00:02:24.943 --> 00:02:30.833
+(Chen et al., 2025).2 We compare CLMs against MEM1 (Zhou et al.,
+
+31
+00:02:30.833 --> 00:02:36.723
+2026), Self-Compact (Li et al., 2026b), ACM (Li et al., 2026c), and
+
+32
+00:02:36.723 --> 00:02:42.614
+recursive language models (RLM) (Zhang et al., 2025a) with a shared Mini-SWE-Agent
+
+33
+00:02:42.614 --> 00:02:48.504
+backbone (Merrill
+
+34
+00:02:48.504 --> 00:02:52.694
+The takeaway for foundation or frontier models, including LLMs is practical. We
+
+35
+00:02:52.694 --> 00:02:56.883
+introduce Context Language Models (CLMs), language models that natively manage their own
+
+36
+00:02:56.883 --> 00:03:01.073
+context. We implement this by treating the context as an editable file;
+
+37
+00:03:01.073 --> 00:03:05.263
+this naturally extends to multi-agent systems where multiple agent contexts coexist as
+
+38
+00:03:05.263 --> 00:03:09.453
+files. If you remember one thing, remember the paper's central claim and
+
+39
+00:03:09.453 --> 00:03:13.642
+the evidence behind it. The full paper and reviews are linked from
+
+40
+00:03:13.642 --> 00:03:17.832
+the conference page.

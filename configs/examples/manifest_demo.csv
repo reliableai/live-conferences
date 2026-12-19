@@ -1,0 +1,3 @@
+id,title,authors,abstract,primary_area,pdf_url,landing_url,score
+demo-1,Example Paper One,"Ada Lovelace; Alan Turing","A short abstract for the first example paper.",systems,https://example.org/paper1.pdf,https://example.org/paper1,9.1
+demo-2,Example Paper Two,"Grace Hopper","A short abstract for the second example paper.",theory,https://example.org/paper2.pdf,https://example.org/paper2,8.4

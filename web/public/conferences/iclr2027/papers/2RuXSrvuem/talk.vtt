@@ -1,0 +1,157 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.714
+Welcome to ICLR 2027. This lightning talk covers Integral DeltaNet: Improved Linear
+
+2
+00:00:04.714 --> 00:00:09.429
+Attention with Adaptive Memory Integration, by the paper authors. It is one
+
+3
+00:00:09.429 --> 00:00:14.143
+of the highest-ranked accepted papers, with an OpenReview mean score of 4.00.
+
+4
+00:00:14.143 --> 00:00:18.857
+Linear attention replaces softmax attention with a linear formulation, enabling linear-time computation
+
+5
+00:00:18.857 --> 00:00:23.571
+with a fixed-size recurrent state instead of a growing key--value cache. These
+
+6
+00:00:23.571 --> 00:00:28.286
+computational and memory advantages have attracted growing interest in linear attention for
+
+7
+00:00:28.286 --> 00:00:33.000
+long-context language modeling.
+
+8
+00:00:33.000 --> 00:00:37.985
+The paper starts from a concrete gap. However, its computation scales quadratically
+
+9
+00:00:37.985 --> 00:00:42.970
+with context length, and the key–value cache grows linearly during autoregressive inference.
+
+10
+00:00:42.970 --> 00:00:47.955
+However, both decay and targeted overwriting can discard information needed over long
+
+11
+00:00:47.955 --> 00:00:52.941
+contexts. We propose Integral DeltaNet, which addresses this limitation using two states
+
+12
+00:00:52.941 --> 00:00:57.926
+operating at different timescales: a fast delta state St, updated using an
+
+13
+00:00:57.926 --> 00:01:02.911
+expressive linear-attention rule such as Kimi Delta Attention or Gated DeltaNet-2, and
+
+14
+00:01:02.911 --> 00:01:07.896
+a slow integral state Xt, which maintains
+
+15
+00:01:07.896 --> 00:01:12.497
+The key idea is specific and testable. To address this limitation, we
+
+16
+00:01:12.497 --> 00:01:17.098
+introduce Integral DeltaNet, which maintains two complementary recurrent states: a fast-updating delta
+
+17
+00:01:17.098 --> 00:01:21.699
+state that captures current key--value associations and an integral state that preserves
+
+18
+00:01:21.699 --> 00:01:26.301
+a weighted history of the delta state. We propose Integral DeltaNet, which
+
+19
+00:01:26.301 --> 00:01:30.902
+addresses this limitation using two states operating at different timescales: a fast
+
+20
+00:01:30.902 --> 00:01:35.503
+delta state St, updated using an expressive linear-attention rule such as Kimi
+
+21
+00:01:35.503 --> 00:01:40.104
+Delta Attention or Gated DeltaNet-2, and
+
+22
+00:01:40.104 --> 00:01:45.300
+Look at the figure taken from the paper. Figure 1: Integral DeltaNet.
+
+23
+00:01:45.300 --> 00:01:50.496
+The integral state accumulates a weighted history of delta states. At readout,
+
+24
+00:01:50.496 --> 00:01:55.692
+the model adaptively combines both states to access information across timescales. Read
+
+25
+00:01:55.692 --> 00:02:00.888
+it as the authors' own evidence, not as a redrawn cartoon. We
+
+26
+00:02:00.888 --> 00:02:06.084
+report perplexity (ppl) on WikiText-2 (Merity et al., 2017) and LAMBADA (Paperno
+
+27
+00:02:06.084 --> 00:02:11.280
+et al., 2016) and zero-shot accuracy (acc) on nine tasks (Table 1).
+
+28
+00:02:11.280 --> 00:02:16.656
+The experiments are where the claim has to hold. We report perplexity
+
+29
+00:02:16.656 --> 00:02:22.032
+(ppl) on WikiText-2 (Merity et al., 2017) and LAMBADA (Paperno et al.,
+
+30
+00:02:22.032 --> 00:02:27.408
+2016) and zero-shot accuracy (acc) on nine tasks (Table 1). We use
+
+31
+00:02:27.408 --> 00:02:32.784
+length-normalized accuracy (accn) on selected tasks to reduce answer-length bias. LongBench: A
+
+32
+00:02:32.784 --> 00:02:38.160
+bilingual, multitask benchmark for long context understanding.
+
+33
+00:02:38.160 --> 00:02:42.957
+The takeaway for foundation or frontier models, including LLMs is practical. To
+
+34
+00:02:42.957 --> 00:02:47.753
+address this limitation, we introduce Integral DeltaNet, which maintains two complementary recurrent
+
+35
+00:02:47.753 --> 00:02:52.550
+states: a fast-updating delta state that captures current key--value associations and an
+
+36
+00:02:52.550 --> 00:02:57.346
+integral state that preserves a weighted history of the delta state. In
+
+37
+00:02:57.346 --> 00:03:02.143
+this work, we introduced Integral DeltaNet to address the trade-off between mitigating
+
+38
+00:03:02.143 --> 00:03:06.939
+memory collisions and retaining useful information. If you remember one thing, remember
+
+39
+00:03:06.939 --> 00:03:11.736
+the paper's central claim and the evidence behind it. The full paper

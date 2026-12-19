@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+
+# Pipeline caches and raw downloads
+data/
+*.pdf
+
+# Web
+node_modules/
+web/node_modules/
+web/dist/
+
+# Local secrets and browser state
+.env
+.openreview/
+*.log
+
+# OS
+.DS_Store

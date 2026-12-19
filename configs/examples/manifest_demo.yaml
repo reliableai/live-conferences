@@ -1,0 +1,38 @@
+id: manifest-demo
+name: Manifest Demo Workshop
+short_name: Demo
+year: 2027
+tagline: Example conference loaded from a local paper manifest
+location: Online
+dates: ""
+website: ""
+source: manifest
+
+source_options:
+  path: configs/examples/manifest_demo.csv
+  score_label: curator score
+
+selection:
+  limit: 5
+
+sessions:
+  papers_per_session: 3
+  small_run_sessions: 2
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+
+tts:
+  provider: edge
+  voice: en-US-AndrewNeural
+
+script:
+  target_words: 430
+  min_words: 390
+  max_words: 470
+
+paths:
+  work_dir: data/manifest-demo
+  web_dir: web/public/conferences/manifest-demo
