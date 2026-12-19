@@ -1,0 +1,53 @@
+id: iclr2027
+name: ICLR 2027
+short_name: ICLR
+year: 2027
+tagline: The Fifteenth International Conference on Learning Representations
+location: San Francisco, CA
+dates: April 26–30, 2027
+website: https://iclr.cc/Conferences/2027
+source: openreview
+
+source_options:
+  api_base: https://api2.openreview.net
+  site: https://openreview.net
+  venue_id: ICLR.cc/2027/Conference
+  # After decisions, ICLR historically moves accepted papers onto the conference
+  # venue id. As of the December 2026 decision release, papers can still sit on
+  # the submission venue, with Accept / Reject recorded on Decision replies.
+  accepted_venue_ids:
+    - ICLR.cc/2027/Conference
+  submission_venue_id: ICLR.cc/2027/Conference/Submission
+  accept_decisions:
+    - Accept
+    - Conditional Accept
+  rating_fields:
+    - rating
+  review_invitation_suffix: Official_Review
+  decision_invitation_suffix: Decision
+
+selection:
+  limit: 100
+  sort: mean_score_desc
+
+sessions:
+  papers_per_session: 6
+  small_run_sessions: 3
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+
+tts:
+  provider: edge
+  voice: en-US-AndrewNeural
+
+script:
+  target_words: 430
+  min_words: 390
+  max_words: 470
+
+paths:
+  work_dir: data/iclr2027
+  web_dir: web/public/conferences/iclr2027

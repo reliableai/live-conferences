@@ -1,0 +1,61 @@
+# Copy this file to configs/<conference>.yaml.
+# Choose a paper source:
+#   openreview  - reviewer scores from OpenReview (ICLR, NeurIPS, ICML, ...)
+#   manifest    - a local JSON or CSV list of papers and PDF URLs
+#   anthology   - stub for ACL Anthology proceedings plus citation ranking
+#   citations   - stub for Semantic Scholar / arXiv citation or buzz ranking
+#
+# Downstream stages do not change when the source changes. They only read the
+# normalized Paper schema written by `confcast fetch`.
+
+id: neurips2026
+name: NeurIPS 2026
+short_name: NeurIPS
+year: 2026
+tagline: Conference on Neural Information Processing Systems
+location: ""
+dates: ""
+website: https://neurips.cc
+source: openreview
+
+source_options:
+  api_base: https://api2.openreview.net
+  site: https://openreview.net
+  venue_id: NeurIPS.cc/2026/Conference
+  accepted_venue_ids:
+    - NeurIPS.cc/2026/Conference
+  submission_venue_id: NeurIPS.cc/2026/Conference/Submission
+  accept_decisions:
+    - Accept
+    - Accept (Poster)
+    - Accept (Oral)
+    - Accept (Spotlight)
+  rating_fields:
+    - rating
+  review_invitation_suffix: Official_Review
+  decision_invitation_suffix: Decision
+
+selection:
+  limit: 100
+
+sessions:
+  papers_per_session: 6
+  small_run_sessions: 3
+
+video:
+  width: 1920
+  height: 1080
+  fps: 30
+
+tts:
+  provider: edge
+  voice: en-US-AndrewNeural
+
+script:
+  target_words: 430
+  min_words: 390
+  max_words: 470
+
+paths:
+  work_dir: data/neurips2026
+  web_dir: web/public/conferences/neurips2026

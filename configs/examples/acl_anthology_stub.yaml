@@ -1,0 +1,28 @@
+# Example config for the anthology stub. `confcast fetch` will stop with a
+# clear message until the stub is implemented. Copy this pattern for a real
+# ACL, EMNLP, or NAACL program.
+
+id: acl2026
+name: ACL 2026
+short_name: ACL
+year: 2026
+tagline: Annual Meeting of the Association for Computational Linguistics
+location: ""
+dates: ""
+website: https://www.aclweb.org
+source: anthology
+
+source_options:
+  anthology_id: 2026.acl-long
+  ranking: semantic_scholar_citations
+
+selection:
+  limit: 100
+
+sessions:
+  papers_per_session: 6
+  small_run_sessions: 3
+
+paths:
+  work_dir: data/acl2026
+  web_dir: web/public/conferences/acl2026

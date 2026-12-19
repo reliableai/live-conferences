@@ -1,0 +1,161 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.112
+Welcome to ICLR 2027. This lightning talk covers DMap: Efficient Dense Matching
+
+2
+00:00:05.112 --> 00:00:10.224
+and Bundle Adjustment for Accurate 3D reconstruction, by the paper authors. It
+
+3
+00:00:10.224 --> 00:00:15.336
+is one of the highest-ranked accepted papers, with an OpenReview mean score
+
+4
+00:00:15.336 --> 00:00:20.448
+of 4.00. Deep 3D models provide remarkable global robustness, but direct regression
+
+5
+00:00:20.448 --> 00:00:25.560
+acts as an information bottleneck that discards sub-pixel geometric constraints. Conversely, classical
+
+6
+00:00:25.560 --> 00:00:30.672
+optimization achieves sub-pixel precision but fails to scale to dense correspondences and
+
+7
+00:00:30.672 --> 00:00:35.784
+relies on heuristic, discrete track building.
+
+8
+00:00:35.784 --> 00:00:41.033
+The paper starts from a concrete gap. However, direct regression can only
+
+9
+00:00:41.033 --> 00:00:46.282
+describe a unimodal parametric approximation centered on a single hypothesis. In contrast,
+
+10
+00:00:46.282 --> 00:00:51.531
+dense correspondences and depth priors better model the true non-linear negative log-likelihood
+
+11
+00:00:51.531 --> 00:00:56.781
+(energy landscape), preserving the multi-modal ambiguities, basin curvatures, and fine-grained visual evidence
+
+12
+00:00:56.781 --> 00:01:02.030
+that a single forward regression cannot capture. Finding most probable reconstruction within
+
+13
+00:01:02.030 --> 00:01:07.279
+this landscape is the domain of Bundle Adjustment (BA), solving the non-linear
+
+14
+00:01:07.279 --> 00:01:12.528
+least-squares problem via gradient-based / second-order descent.
+
+15
+00:01:12.528 --> 00:01:17.056
+The key idea is specific and testable. We present DMap, a framework
+
+16
+00:01:17.056 --> 00:01:21.584
+that bridges frozen foundation representations with efficient dense optimization. Our approach generalises
+
+17
+00:01:21.584 --> 00:01:26.112
+across feed-forward backbones, with consistent final accuracy (Table 5). Under review as
+
+18
+00:01:26.112 --> 00:01:30.640
+a conference paper at ICLR 2027 G GPU BUNDLE ADJUSTMENT COMPARISON We
+
+19
+00:01:30.640 --> 00:01:35.168
+run existing GPU bundle adjustments on the same input considered for our
+
+20
+00:01:35.168 --> 00:01:39.696
+approach (Table 10).
+
+21
+00:01:39.696 --> 00:01:44.757
+Look at the figure taken from the paper. Figure 1: Accurate and
+
+22
+00:01:44.757 --> 00:01:49.818
+fast dense bundle adjustment. (Left) Dense points and cameras (cyan) that DMap
+
+23
+00:01:49.818 --> 00:01:54.879
+reconstructs on the ETH3D (Schöps et al., 2017) facade scene. (Right) Relative-pose
+
+24
+00:01:54.879 --> 00:01:59.940
+AUC at 1 ◦ against time on the 25 ETH3D scenes average.
+
+25
+00:01:59.940 --> 00:02:05.001
+At 1 ◦ , DMap reaches 88.6 % in 8.8 s per
+
+26
+00:02:05.001 --> 00:02:10.062
+scene. Read it as the authors' own evidence, not as a redrawn
+
+27
+00:02:10.062 --> 00:02:15.123
+cartoon. DMap achieves state-of-the-art accuracy across unordered (ETH3D, Texture-Poor) and sequential (TUM
+
+28
+00:02:15.123 --> 00:02:20.184
+RGB-D, ETH3D-SLAM)
+
+29
+00:02:20.184 --> 00:02:26.344
+The experiments are where the claim has to hold. DMap achieves state-of-the-art
+
+30
+00:02:26.344 --> 00:02:32.504
+accuracy across unordered (ETH3D, Texture-Poor) and sequential (TUM RGB-D, ETH3D-SLAM) benchmarks, improving
+
+31
+00:02:32.504 --> 00:02:38.664
+relative-pose AUC@1◦ to 88.6% on ETH3D. DMap consistently improves accuracy across four
+
+32
+00:02:38.664 --> 00:02:44.824
+pose benchmarks, three backbones, and a reconstruction evaluation, setting the state of
+
+33
+00:02:44.824 --> 00:02:50.984
+the art on ETH3D, TUM, and ETH3D-SLAM. RoMa v2: Harder better faster
+
+34
+00:02:50.984 --> 00:02:57.144
+denser feature matching.
+
+35
+00:02:57.144 --> 00:03:01.760
+The takeaway for applications to computer vision, audio, language, and other modalities
+
+36
+00:03:01.760 --> 00:03:06.376
+is practical. We present DMap, a framework that bridges frozen foundation representations
+
+37
+00:03:06.376 --> 00:03:10.992
+with efficient dense optimization. We have shown that dense geometric refinement of
+
+38
+00:03:10.992 --> 00:03:15.608
+feed-forward 3D predictions can be both fast and accurate. If you remember
+
+39
+00:03:15.608 --> 00:03:20.224
+one thing, remember the paper's central claim and the evidence behind it.
+
+40
+00:03:20.224 --> 00:03:24.840
+The full paper and reviews are linked from the conference page.
