@@ -4,13 +4,57 @@ const SPEEDS = [1, 1.25, 1.5, 2];
 
 function parseHash() {
   const raw = window.location.hash.replace(/^#/, "") || "/";
-  const parts = raw.split("/").filter(Boolean);
-  if (parts[0] !== "c" || !parts[1]) return { view: "home" };
+  const [path, query = ""] = raw.split("?");
+  const bucket = new URLSearchParams(query).get("bucket") || "all";
+  const parts = path.split("/").filter(Boolean);
+  if (parts[0] !== "c" || !parts[1]) return { view: "home", bucket };
   const conferenceId = parts[1];
-  if (parts[2] === "session" && parts[3]) return { view: "session", conferenceId, sessionId: parts[3] };
-  if (parts[2] === "paper" && parts[3]) return { view: "paper", conferenceId, paperId: parts[3] };
-  if (parts[2] === "papers") return { view: "papers", conferenceId };
-  return { view: "program", conferenceId };
+  if (parts[2] === "session" && parts[3]) return { view: "session", conferenceId, sessionId: parts[3], bucket };
+  if (parts[2] === "paper" && parts[3]) return { view: "paper", conferenceId, paperId: parts[3], bucket };
+  if (parts[2] === "papers") return { view: "papers", conferenceId, bucket };
+  return { view: "program", conferenceId, bucket };
+}
+
+function routeHref(path, bucket) {
+  return bucket && bucket !== "all" ? `#${path}?bucket=${encodeURIComponent(bucket)}` : `#${path}`;
+}
+
+function setBucketInHash(bucket) {
+  const [path] = (window.location.hash.replace(/^#/, "") || "/").split("?");
+  window.location.hash = routeHref(path, bucket).slice(1);
+}
+
+function reviewStats(paper) {
+  const scores = (paper.review_scores?.length ? paper.review_scores : paper.ratings) || [];
+  const mean = paper.score_mean ?? paper.score ?? paper.mean_score;
+  const min = paper.score_min ?? (scores.length ? Math.min(...scores) : null);
+  const max = paper.score_max ?? (scores.length ? Math.max(...scores) : null);
+  return { scores, mean: mean == null ? null : Number(mean), min, max, count: scores.length };
+}
+
+function formatRange(min, max) {
+  return `${Number(min).toFixed(1)}\u2013${Number(max).toFixed(1)}`;
+}
+
+function bucketOptions(manifest) {
+  const papers = manifest.papers || [];
+  const declared = manifest.selection?.buckets || [];
+  const seen = new Map(declared.map((bucket) => [bucket.id, { id: bucket.id, label: bucket.label }]));
+  for (const paper of papers) {
+    if (paper.selection_bucket && !seen.has(paper.selection_bucket)) {
+      seen.set(paper.selection_bucket, { id: paper.selection_bucket, label: paper.selection_label || paper.selection_bucket });
+    }
+  }
+  const buckets = Array.from(seen.values()).map((bucket) => ({
+    ...bucket,
+    count: papers.filter((paper) => paper.selection_bucket === bucket.id).length,
+  }));
+  if (buckets.length < 2) return [];
+  return [{ id: "all", label: "All", count: papers.length }, ...buckets];
+}
+
+function inBucket(paper, bucket) {
+  return bucket === "all" || paper.selection_bucket === bucket;
 }
 
 function formatDuration(seconds) {
@@ -39,6 +83,7 @@ export default function App() {
   const [index, setIndex] = useState(null);
   const [manifest, setManifest] = useState(null);
   const [error, setError] = useState("");
+  const bucket = route.bucket || "all";
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash());
@@ -86,8 +131,8 @@ export default function App() {
         </a>
         {manifest && (
           <nav className="topnav">
-            <a href={`#/c/${manifest.conference.id}`}>Program</a>
-            <a href={`#/c/${manifest.conference.id}/papers`}>Papers</a>
+            <a href={routeHref(`/c/${manifest.conference.id}`, bucket)}>Program</a>
+            <a href={routeHref(`/c/${manifest.conference.id}/papers`, bucket)}>Papers</a>
           </nav>
         )}
       </header>
@@ -96,13 +141,13 @@ export default function App() {
         {error && <p className="banner">{error}</p>}
         {route.view === "home" && <Home index={index} />}
         {route.view !== "home" && !manifest && !error && <p className="loading">Loading program…</p>}
-        {manifest && route.view === "program" && <Program manifest={manifest} papersById={papersById} />}
-        {manifest && route.view === "papers" && <PaperIndex manifest={manifest} />}
+        {manifest && route.view === "program" && <Program manifest={manifest} papersById={papersById} bucket={bucket} />}
+        {manifest && route.view === "papers" && <PaperIndex manifest={manifest} bucket={bucket} />}
         {manifest && route.view === "session" && (
-          <SessionRoom manifest={manifest} sessionId={route.sessionId} papersById={papersById} />
+          <SessionRoom manifest={manifest} sessionId={route.sessionId} papersById={papersById} bucket={bucket} />
         )}
         {manifest && route.view === "paper" && (
-          <PaperDetail key={route.paperId} manifest={manifest} paper={papersById.get(route.paperId)} />
+          <PaperDetail key={route.paperId} manifest={manifest} paper={papersById.get(route.paperId)} bucket={bucket} />
         )}
       </main>
     </div>
@@ -117,8 +162,8 @@ function Home({ index }) {
         <p className="eyebrow">Accepted papers, three minutes each</p>
         <h1>Walk the program. Watch the talks. Keep the figures.</h1>
         <p className="lede">
-          ConfCast turns a conference’s top accepted papers into topical sessions of narrated slide talks,
-          built from the papers themselves.
+          ConfCast turns a conference’s accepted papers, from the best-reviewed to the borderline accepts, into topical
+          sessions of narrated slide talks built from the papers themselves.
         </p>
       </div>
       <div className="conference-grid">
@@ -129,6 +174,12 @@ function Home({ index }) {
             <h2>{conference.name}</h2>
             <p>{conference.tagline}</p>
             <small>{[conference.location, conference.dates].filter(Boolean).join(" · ")}</small>
+            {conference.paper_count > 0 && (
+              <small className="card-count">
+                {conference.paper_count} talks
+                {conference.selection ? ` · ${conference.selection}` : ""}
+              </small>
+            )}
           </a>
         ))}
       </div>
@@ -136,8 +187,71 @@ function Home({ index }) {
   );
 }
 
-function Program({ manifest, papersById }) {
+function BucketBadge({ paper, showRank = true }) {
+  if (!paper.selection_bucket) return null;
+  const label = paper.selection_label || paper.selection_bucket;
+  return (
+    <span className={`badge bucket bucket-${paper.selection_bucket}`}>
+      {label}
+      {showRank && paper.selection_rank ? <em>#{paper.selection_rank}</em> : null}
+    </span>
+  );
+}
+
+function ScoreSummary({ paper, long = false }) {
+  const { scores, mean, min, max } = reviewStats(paper);
+  if (mean == null || Number.isNaN(mean)) return null;
+  const title = scores.length
+    ? `${scores.length} review${scores.length === 1 ? "" : "s"}: ${scores.join(", ")}${paper.score_scale_max ? ` (scale max ${paper.score_scale_max})` : ""}`
+    : paper.score_label || "score";
+  return (
+    <span className="score-summary" title={title}>
+      <strong>{long ? "Mean score " : "Mean "}{mean.toFixed(2)}</strong>
+      {min != null && max != null && <span className="score-range">{formatRange(min, max)}</span>}
+    </span>
+  );
+}
+
+function BucketFilter({ manifest, bucket }) {
+  const options = bucketOptions(manifest);
+  if (!options.length) return null;
+  return (
+    <div className="bucket-filter" role="group" aria-label="Filter by selection bucket">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          className={`${bucket === option.id ? "active" : ""} ${option.id !== "all" ? `bucket-${option.id}` : ""}`}
+          aria-pressed={bucket === option.id}
+          onClick={() => setBucketInHash(option.id)}
+        >
+          {option.id === "all" ? `All (${option.count})` : option.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function selectionSummary(manifest) {
+  const buckets = manifest.selection?.buckets || [];
+  if (buckets.length > 1) return buckets.map((item) => `${item.count} ${item.id}`).join(" + ");
+  return `Top ${manifest.selection?.limit || manifest.paper_count}`;
+}
+
+function Program({ manifest, papersById, bucket }) {
   const conference = manifest.conference;
+  const visibleSessions = manifest.sessions
+    .map((session) => {
+      const papers = session.paper_ids.map((id) => papersById.get(id)).filter((paper) => paper && inBucket(paper, bucket));
+      return {
+        ...session,
+        papers,
+        paper_count: papers.length,
+        duration_sec: papers.reduce((total, paper) => total + (paper.duration_sec || 0), 0),
+      };
+    })
+    .filter((session) => session.papers.length > 0);
+  const visibleCount = visibleSessions.reduce((total, session) => total + session.paper_count, 0);
   return (
     <section>
       <div className="program-hero">
@@ -147,11 +261,15 @@ function Program({ manifest, papersById }) {
         <div className="stat-row">
           <Stat label="Lightning talks" value={manifest.paper_count} />
           <Stat label="Topical sessions" value={manifest.sessions.length} />
-          <Stat label="Selection" value={`Top ${manifest.selection?.limit || manifest.paper_count}`} />
+          <Stat label="Selection" value={selectionSummary(manifest)} />
         </div>
       </div>
+      <BucketFilter manifest={manifest} bucket={bucket} />
+      {bucket !== "all" && (
+        <p className="filter-note">Showing {visibleCount} talks in {visibleSessions.length} sessions.</p>
+      )}
       <div className="session-grid">
-        {manifest.sessions.map((session) => (
+        {visibleSessions.map((session) => (
           <article className="session-card" key={session.id}>
             <div className="session-card-top">
               <span className="badge">{session.track}</span>
@@ -159,11 +277,15 @@ function Program({ manifest, papersById }) {
             </div>
             <h2>{session.title}</h2>
             <ol>
-              {session.paper_ids.slice(0, 4).map((paperId) => (
-                <li key={paperId}>{papersById.get(paperId)?.title}</li>
+              {session.papers.slice(0, 4).map((paper) => (
+                <li key={paper.id}>
+                  {paper.title}
+                  <BucketBadge paper={paper} showRank={false} />
+                </li>
               ))}
+              {session.papers.length > 4 && <li className="more">+ {session.papers.length - 4} more</li>}
             </ol>
-            <a className="button" href={`#/c/${conference.id}/session/${session.id}`}>Play session</a>
+            <a className="button" href={routeHref(`/c/${conference.id}/session/${session.id}`, bucket)}>Play session</a>
           </article>
         ))}
       </div>
@@ -171,20 +293,22 @@ function Program({ manifest, papersById }) {
   );
 }
 
-function PaperIndex({ manifest }) {
+function PaperIndex({ manifest, bucket }) {
   const [query, setQuery] = useState("");
   const [area, setArea] = useState("all");
   const [minScore, setMinScore] = useState("0");
   const areas = useMemo(() => {
     return ["all", ...Array.from(new Set(manifest.papers.map((paper) => paper.primary_area).filter(Boolean))).sort()];
   }, [manifest]);
+  const scaleMax = Number(manifest.papers[0]?.score_scale_max) || 10;
+  const thresholds = [0.5, 0.6, 0.7, 0.8].map((share) => Math.round(scaleMax * share * 4) / 4);
 
   const filtered = manifest.papers.filter((paper) => {
     const haystack = `${paper.title} ${(paper.authors || []).join(" ")} ${paper.primary_area}`.toLowerCase();
     const matchesQuery = haystack.includes(query.trim().toLowerCase());
     const matchesArea = area === "all" || paper.primary_area === area;
     const matchesScore = Number(paper.score ?? paper.mean_score ?? 0) >= Number(minScore);
-    return matchesQuery && matchesArea && matchesScore;
+    return matchesQuery && matchesArea && matchesScore && inBucket(paper, bucket);
   });
 
   return (
@@ -192,8 +316,9 @@ function PaperIndex({ manifest }) {
       <div className="program-hero compact">
         <p className="eyebrow">{manifest.conference.name}</p>
         <h1>Paper index</h1>
-        <p className="lede">Search by title, author, or topic, and filter by ranking score.</p>
+        <p className="lede">Search by title, author, or topic, and filter by selection bucket or review score.</p>
       </div>
+      <BucketFilter manifest={manifest} bucket={bucket} />
       <div className="filters">
         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search title, author, or topic" />
         <select value={area} onChange={(event) => setArea(event.target.value)}>
@@ -202,18 +327,22 @@ function PaperIndex({ manifest }) {
           ))}
         </select>
         <select value={minScore} onChange={(event) => setMinScore(event.target.value)}>
-          <option value="0">Any score</option>
-          <option value="3">Score 3.0+</option>
-          <option value="3.5">Score 3.5+</option>
-          <option value="3.75">Score 3.75+</option>
+          <option value="0">Any mean score</option>
+          {thresholds.map((value) => (
+            <option key={value} value={value}>Mean score {value.toFixed(2).replace(/0$/, "")}+</option>
+          ))}
         </select>
       </div>
+      <p className="filter-note">{filtered.length} of {manifest.papers.length} papers</p>
       <div className="paper-list">
         {filtered.map((paper) => (
-          <a className="paper-row" key={paper.id} href={`#/c/${manifest.conference.id}/paper/${paper.id}`}>
-            <img src={asset(manifest.conference.id, paper.poster)} alt="" />
+          <a className="paper-row" key={paper.id} href={routeHref(`/c/${manifest.conference.id}/paper/${paper.id}`, bucket)}>
+            <img src={asset(manifest.conference.id, paper.poster)} alt="" loading="lazy" />
             <div>
-              <span className="badge">#{paper.rank} · {Number(paper.score ?? paper.mean_score).toFixed(2)}</span>
+              <div className="badge-row">
+                {paper.selection_bucket ? <BucketBadge paper={paper} /> : <span className="badge">#{paper.rank}</span>}
+                <ScoreSummary paper={paper} />
+              </div>
               <h2>{paper.title}</h2>
               <p>{(paper.authors || []).slice(0, 4).join(", ") || "Authors listed in the paper"}</p>
               <small>{paper.primary_area}</small>
@@ -226,9 +355,11 @@ function PaperIndex({ manifest }) {
   );
 }
 
-function SessionRoom({ manifest, sessionId, papersById }) {
+function SessionRoom({ manifest, sessionId, papersById, bucket }) {
   const session = manifest.sessions.find((item) => item.id === sessionId);
-  const playlist = (session?.paper_ids || []).map((id) => papersById.get(id)).filter(Boolean);
+  const playlist = (session?.paper_ids || [])
+    .map((id) => papersById.get(id))
+    .filter((paper) => paper && inBucket(paper, bucket));
   const [index, setIndex] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [captions, setCaptions] = useState(true);
@@ -238,7 +369,7 @@ function SessionRoom({ manifest, sessionId, papersById }) {
 
   useEffect(() => {
     setIndex(0);
-  }, [sessionId]);
+  }, [sessionId, bucket]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -248,7 +379,18 @@ function SessionRoom({ manifest, sessionId, papersById }) {
     if (track) track.mode = captions ? "showing" : "hidden";
   }, [speed, captions, paper, listen]);
 
-  if (!session || !paper) return <p className="loading">Session not found.</p>;
+  if (!session) return <p className="loading">Session not found.</p>;
+  if (!paper) {
+    return (
+      <section className="room">
+        <h1>{session.title}</h1>
+        <BucketFilter manifest={manifest} bucket={bucket} />
+        <p className="loading">No talks in this session match the selected filter.</p>
+        <a className="text-link" href={routeHref(`/c/${manifest.conference.id}`, bucket)}>Back to program</a>
+      </section>
+    );
+  }
+  const sessionDuration = playlist.reduce((total, item) => total + (item.duration_sec || 0), 0);
 
   const playNext = () => {
     if (index < playlist.length - 1) setIndex(index + 1);
@@ -260,10 +402,11 @@ function SessionRoom({ manifest, sessionId, papersById }) {
         <div>
           <p className="eyebrow">{manifest.conference.short_name} session</p>
           <h1>{session.title}</h1>
-          <p>{session.paper_count} {session.paper_count === 1 ? "talk" : "talks"} · {formatDuration(session.duration_sec)}</p>
+          <p>{playlist.length} {playlist.length === 1 ? "talk" : "talks"} · {formatDuration(sessionDuration)}</p>
         </div>
-        <a className="text-link" href={`#/c/${manifest.conference.id}`}>Back to program</a>
+        <a className="text-link" href={routeHref(`/c/${manifest.conference.id}`, bucket)}>Back to program</a>
       </div>
+      <BucketFilter manifest={manifest} bucket={bucket} />
 
       <div className="room-layout">
         <div className="stage">
@@ -312,10 +455,13 @@ function SessionRoom({ manifest, sessionId, papersById }) {
             <button className={listen ? "active" : ""} onClick={() => setListen((value) => !value)}>
               {listen ? "Show slides" : "Listen / audio focus"}
             </button>
-            <a className="text-link" href={`#/c/${manifest.conference.id}/paper/${paper.id}`}>Paper details</a>
+            <a className="text-link" href={routeHref(`/c/${manifest.conference.id}/paper/${paper.id}`, bucket)}>Paper details</a>
           </div>
           <div className="now-playing">
-            <span className="badge">#{paper.rank} · {paper.score_label || "score"} {Number(paper.score ?? paper.mean_score).toFixed(2)}</span>
+            <div className="badge-row">
+              {paper.selection_bucket ? <BucketBadge paper={paper} /> : <span className="badge">#{paper.rank}</span>}
+              <ScoreSummary paper={paper} />
+            </div>
             <h2>{paper.title}</h2>
             <p>{(paper.authors || []).join(", ")}</p>
           </div>
@@ -331,7 +477,9 @@ function SessionRoom({ manifest, sessionId, papersById }) {
             >
               <span>{itemIndex < index ? "Played" : itemIndex === index ? "Now" : "Next"}</span>
               <strong>{item.title}</strong>
-              <small>{formatDuration(item.duration_sec)}</small>
+              <small>
+                {item.selection_label ? `${item.selection_label} · ` : ""}{formatDuration(item.duration_sec)}
+              </small>
             </button>
           ))}
         </aside>
@@ -340,9 +488,10 @@ function SessionRoom({ manifest, sessionId, papersById }) {
   );
 }
 
-function PaperDetail({ manifest, paper }) {
+function PaperDetail({ manifest, paper, bucket }) {
   const [currentTime, setCurrentTime] = useState(0);
   if (!paper) return <p className="loading">Paper not found.</p>;
+  const stats = reviewStats(paper);
   const timeline = paper.timeline?.length
     ? paper.timeline
     : (paper.slides || []).map((slide, index) => ({
@@ -356,17 +505,28 @@ function PaperDetail({ manifest, paper }) {
       <div className="detail-hero">
         <div>
           <p className="eyebrow">{paper.primary_area}</p>
+          <div className="badge-row detail-badges">
+            <BucketBadge paper={paper} />
+            <ScoreSummary paper={paper} long />
+          </div>
           <h1>{paper.title}</h1>
           <p className="authors">{(paper.authors || []).join(", ") || "Authors are listed in the paper PDF."}</p>
           <div className="stat-row">
-            <Stat label={paper.score_label || "Score"} value={Number(paper.score ?? paper.mean_score).toFixed(2)} />
-            <Stat label="Rank" value={`#${paper.rank}`} />
+            <Stat label={paper.score_label || "Score"} value={stats.mean == null ? "n/a" : stats.mean.toFixed(2)} />
+            {stats.min != null && stats.max != null && (
+              <Stat label={`Review range${stats.count ? ` · ${stats.count} reviews` : ""}`} value={formatRange(stats.min, stats.max)} />
+            )}
+            <Stat
+              label={paper.selection_label ? `Rank in ${paper.selection_label}` : "Rank"}
+              value={`#${paper.selection_rank || paper.rank}`}
+            />
             <Stat label="Talk length" value={formatDuration(paper.duration_sec)} />
           </div>
           <div className="detail-actions">
             <a className="button" href={paper.landing_url || paper.forum_url} target="_blank" rel="noreferrer">Paper page</a>
             <a className="button ghost" href={paper.pdf_url} target="_blank" rel="noreferrer">PDF</a>
             <a className="button ghost" href={asset(manifest.conference.id, paper.video)} download>Download MP4</a>
+            <a className="text-link" href={routeHref(`/c/${manifest.conference.id}/papers`, bucket)}>All papers</a>
           </div>
         </div>
         <video
