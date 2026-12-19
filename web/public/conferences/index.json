@@ -8,7 +8,8 @@
       "tagline": "The Fifteenth International Conference on Learning Representations",
       "location": "San Francisco, CA",
       "dates": "April 26–30, 2027",
-      "manifest": "iclr2027/conference.json"
+      "manifest": "iclr2027/conference.json",
+      "paper_count": 5
     }
   ]
 }
