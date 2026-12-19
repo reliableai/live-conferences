@@ -1,5 +1,7 @@
 # ConfCast
 
+**Live site: https://reliableai.github.io/live-conferences/**
+
 ConfCast turns a conference into a virtual program. Visitors browse topical sessions and watch three-minute narrated slide talks for the papers that source selected.
 
 The first program is **ICLR 2027**, ranked by mean OpenReview reviewer score. The same pipeline can host NeurIPS, ICML, ACL, a workshop, or a private reading group. What changes is the paper source, not the talk generator or the website.
