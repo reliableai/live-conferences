@@ -62,15 +62,15 @@ def render_paper(config: ConferenceConfig, paper: dict[str, Any], force: bool = 
             figure_path=figure_path if slide.get("id") in {"figure", "results"} else None,
             slide_index=index,
             slide_count=len(slides),
-            footer=f"#{paper.get('rank', '')}  ·  {paper.get('score_label') or 'score'} {paper.get('score', paper.get('mean_score'))}",
+            footer=_slide_footer(paper),
         )
 
         audio_path = audio_dir / f"{index:02d}.mp3"
-        if force or not audio_path.exists():
+        if force or not audio_path.exists() or audio_path.stat().st_size < 1000:
             synthesize(slide.get("narration") or "", audio_path, config.tts_voice, config.tts_provider)
         duration = probe_duration(audio_path)
         segment_path = segment_dir / f"{index:02d}.mp4"
-        _segment(slide_path, audio_path, segment_path, config.video_fps)
+        _segment(slide_path, audio_path, segment_path, config)
         timeline.append(
             {
                 "index": index,
@@ -84,9 +84,9 @@ def render_paper(config: ConferenceConfig, paper: dict[str, Any], force: bool = 
         cursor += duration
 
     _concat(segment_dir, talk_path, len(slides))
-    vtt_path = paper_dir / "talk.vtt"
+    vtt_path = paper_dir / "captions.vtt"
     write_vtt(vtt_path, timeline)
-    poster_path = paper_dir / "poster.jpg"
+    poster_path = paper_dir / "poster.png"
     render_poster(slide_dir / "00.png", poster_path)
 
     meta = {
@@ -149,29 +149,46 @@ def _caption_chunks(text: str, max_words: int = 12) -> list[str]:
     return [" ".join(words[index:index + max_words]) for index in range(0, len(words), max_words)]
 
 
-def _segment(slide: Path, audio: Path, dest: Path, fps: int) -> None:
+def _segment(slide: Path, audio: Path, dest: Path, config: ConferenceConfig) -> None:
+    """Encode one still slide plus narration as 720p-class H.264/AAC.
+
+    Slides are static, so a low frame rate input and a CRF encode keep each
+    three-minute talk to a few megabytes. Narration is mono speech.
+    """
     subprocess.run(
         [
             "ffmpeg",
             "-y",
             "-loop",
             "1",
+            "-framerate",
+            str(config.video_fps),
             "-i",
             str(slide),
             "-i",
             str(audio),
             "-c:v",
             "libx264",
+            "-preset",
+            config.video_preset,
             "-tune",
             "stillimage",
+            "-crf",
+            str(config.video_crf),
+            "-g",
+            str(config.video_fps * 4),
             "-pix_fmt",
             "yuv420p",
+            "-vf",
+            f"scale={config.video_width}:{config.video_height}:flags=lanczos",
             "-r",
-            str(fps),
+            str(config.video_fps),
             "-c:a",
             "aac",
+            "-ac",
+            "1",
             "-b:a",
-            "192k",
+            config.audio_bitrate,
             "-shortest",
             "-movflags",
             "+faststart",
@@ -212,3 +229,15 @@ def _ts(seconds: float) -> str:
     minutes, rem = divmod(rem, 60_000)
     secs, ms = divmod(rem, 1000)
     return f"{hours:02d}:{minutes:02d}:{secs:02d}.{ms:03d}"
+
+
+def _slide_footer(paper: dict[str, Any]) -> str:
+    score = paper.get("score", paper.get("mean_score"))
+    label = paper.get("score_label") or "score"
+    parts = [paper.get("selection_label") or f"#{paper.get('rank', '')}"]
+    if isinstance(score, (int, float)):
+        parts.append(f"{label} {score:.2f}")
+    low, high = paper.get("score_min"), paper.get("score_max")
+    if low is not None and high is not None:
+        parts.append(f"reviews {low:g}\u2013{high:g}")
+    return "  \u00b7  ".join(parts)
